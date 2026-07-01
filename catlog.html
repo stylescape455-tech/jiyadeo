@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trendora Digital Catalog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --surface: #151c2e;
+            --primary: #d4af37;
+            --accent: #ef4444;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(180deg, #111827 0%, var(--bg) 100%);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .brand-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-shadow: 0px 4px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .tagline { font-size: 0.95rem; color: var(--text-muted); font-style: italic; letter-spacing: 3px; text-transform: uppercase; }
+
+        .navigation-slider {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px auto;
+            max-width: 500px;
+            background: var(--surface);
+            padding: 6px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: var(--bg);
+            box-shadow: 0px 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 968px) { .container { grid-template-columns: 1fr; } }
+
+        .catalog-view { display: none; }
+        .catalog-view.active-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover { transform: translateY(-5px); border-color: rgba(212, 175, 55, 0.3); }
+        .card-emoji { font-size: 3rem; margin-bottom: 15px; }
+        .card-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 8px; }
+        .card-price { font-size: 1.1rem; font-weight: bold; color: var(--primary); }
+        .price-strike { text-decoration: line-through; color: var(--text-muted); font-size: 0.9rem; margin-right: 8px; }
+
+        .showcase-basket {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            align-self: start;
+        }
+
+        .basket-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .basket-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        .qty-btn { background: none; border: none; color: var(--primary); font-weight: bold; cursor: pointer; }
+        .summary-line { display: flex; justify-content: space-between; margin-top: 15px; font-size: 1rem; }
+        .total-line {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+            border-top: 1px dashed rgba(255,255,255,0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .simulated-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #d4af37 0%, #aa8416 100%);
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .milestone-notif-text {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand-logo">Trendora</div>
+    <div class="tagline">Where the trends begin</div>
+</header>
+
+<div class="navigation-slider">
+    <button class="nav-tab active" id="tab-items" onclick="toggleSliderView('items')">✨ Browse Items</button>
+    <button class="nav-tab" id="tab-combos" onclick="toggleSliderView('combos')">🏷️ Exclusive Combos</button>
+</div>
+
+<div class="container">
+    <div>
+        <div id="view-items" class="catalog-view active-view"></div>
+        <div id="view-combos" class="catalog-view"></div>
+    </div>
+
+    <div class="showcase-basket">
+        <div class="basket-title">
+            <span>📋 Simulated Bag</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Preview Mode</span>
+        </div>
+        
+        <div id="basket-list-container" style="min-height: 100px; color: var(--text-muted); font-size: 0.9rem;">
+            Click on items to fill up your play lookbook!
+        </div>
+
+        <div class="summary-line" style="margin-top: 20px;"><span>Subtotal:</span><span>₹<span id="b-sub">0</span></span></div>
+        
+        <!-- Parent Checkout Message Zone Below Subtotal -->
+        <div style="margin-top: 8px;">
+            <div id="cat-nail-reward" class="milestone-notif-text" style="color: #d4af37;">
+                💅 ₹400 Milestone Unlocked! You get 1x FREE Nail Sparkle!
+            </div>
+            <div id="cat-makeup-reward" class="milestone-notif-text" style="color: #10b981;">
+                🧴 ₹600 Milestone Unlocked! You get 1x FREE Makeup Product!
+            </div>
+        </div>
+
+        <div class="summary-line total-line"><span>Total Value:</span><span>₹<span id="b-total">0</span></span></div>
+        
+        <button class="simulated-btn" onclick="alert('Inquiry sent successfully to Trendora!')">Send Order Inquiry</button>
+    </div>
+</div>
+
+<script>
+    const catalogInventory = [
+        { id: 'tshirt', name: 'T-Shirt', price: 300, icon: '👕' },
+        { id: 'nails', name: 'Nail Set', price: 200, icon: '💅' }, // Reset back to Nail Set
+        { id: 'wallet', name: 'Wallet', price: 250, icon: '👛' },
+        { id: 'bangles', name: 'Bangles', price: 250, icon: '📿' },
+        { id: 'earrings', name: 'Earrings', price: 50, icon: '💎' },
+        { id: 'foundation', name: 'Foundation', price: 400, icon: '🧴' },
+        { id: 'highlighter', name: 'Highlighter', price: 50, icon: '✨' },
+        { id: 'bottle-paint', name: 'Bottle Paint', price: 50, icon: '🎨' },
+        { id: 'tube-paint', name: 'Tube Paint', price: 25, icon: '🧪' },
+        { id: 'marker', name: 'Marker', price: 20, icon: '🖊️' },
+        { id: 'perfume', name: 'Perfume', price: 200, icon: '🔮' }
+    ];
+
+    const catalogCombos = [
+        { id: 'combo-glam', name: 'Glam Express Combo', price: 249, original: 300, icon: '✨', bundle: ['Nail Set (x1)', 'Earrings (x1)', 'Highlighter (x1)'] },
+        { id: 'combo-glow', name: 'Daily Glow Base Combo', price: 599, original: 750, icon: '🧴', bundle: ['Foundation (x1)', 'Highlighter (x1)', 'T-Shirt (x1)'] },
+        { id: 'combo-date', name: 'Date Night Duo Combo', price: 349, original: 400, icon: '🔮', bundle: ['Perfume (x1)', 'Nail Set (x1)'] },
+        { id: 'combo-art', name: 'Artist Palette Combo', price: 179, original: 285, icon: '🎨', bundle: ['Bottle Paint (x3)', 'Tube Paint (x3)', 'Marker (x3)'] }
+    ];
+
+    let playCart = [];
+
+    const itemGrid = document.getElementById('view-items');
+    catalogInventory.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'product-card';
+        div.onclick = () => addPlayItem(item, false);
+        div.innerHTML = `<div class="card-emoji">${item.icon}</div><div class="card-name">${item.name}</div><div class="card-price">₹${item.price}</div>`;
+        itemGrid.appendChild(div);
+    });
+
+    const comboGrid = document.getElementById('view-combos');
+    catalogCombos.forEach(combo => {
+        const div = document.createElement('div');
+        div.className = 'product-card';
+        div.style.borderColor = 'rgba(212,175,55,0.2)';
+        div.onclick = () => addPlayItem(combo, true);
+        div.innerHTML = `
+            <div class="card-emoji">${combo.icon}</div>
+            <div class="card-name" style="color:var(--primary);">${combo.name}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">${combo.bundle.join(' + ')}</div>
+            <div class="card-price"><span class="price-strike">₹${combo.original}</span>₹${combo.price}</div>
+        `;
+        comboGrid.appendChild(div);
+    });
+
+    function toggleSliderView(target) {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.catalog-view').forEach(v => v.classList.remove('active-view'));
+        document.getElementById('tab-' + target).classList.add('active');
+        document.getElementById('view-' + target).classList.add('active-view');
+    }
+
+    function addPlayItem(targetItem, isCombo) {
+        const exist = playCart.find(i => i.id === targetItem.id);
+        if(exist) { if(!isCombo) exist.qty += 1; } 
+        else { playCart.push({ ...targetItem, qty: 1, isCombo: isCombo }); }
+        renderPlayCart();
+    }
+
+    function alterQty(idx, shift) {
+        if(playCart[idx].isCombo) return;
+        playCart[idx].qty += shift;
+        if(playCart[idx].qty <= 0) playCart.splice(idx, 1);
+        renderPlayCart();
+    }
+
+    function renderPlayCart() {
+        const view = document.getElementById('basket-list-container');
+        if(playCart.length === 0) {
+            view.innerHTML = "Click on items to fill up your play lookbook!";
+            document.getElementById('b-sub').innerText = 0;
+            document.getElementById('b-total').innerText = 0;
+            document.getElementById('cat-nail-reward').style.display = 'none';
+            document.getElementById('cat-makeup-reward').style.display = 'none';
+            return;
+        }
+
+        view.innerHTML = '';
+        let totalSum = 0;
+        playCart.forEach(item => {
+            if(!item.isCombo) totalSum += (item.price * item.qty);
+            else totalSum += item.price;
+        });
+
+        let nailB = document.getElementById('cat-nail-reward');
+        let makeupB = document.getElementById('cat-makeup-reward');
+
+        if(totalSum >= 600) {
+            nailB.style.display = 'block';
+            makeupB.style.display = 'block';
+        } else if(totalSum >= 400) {
+            nailB.style.display = 'block';
+            makeupB.style.display = 'none';
+        } else {
+            nailB.style.display = 'none';
+            makeupB.style.display = 'none';
+        }
+
+        playCart.forEach((item, index) => {
+            let rowPrice = item.isCombo ? item.price : (item.price * item.qty);
+            const div = document.createElement('div');
+            div.className = 'basket-item';
+            let controlContent = item.isCombo ? 
+                `<span style="color:var(--primary); font-size:0.75rem;">🔒 PACKAGE</span>` : 
+                `<div class="qty-controls">
+                    <button class="qty-btn" onclick="alterQty(${index}, -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button class="qty-btn" onclick="alterQty(${index}, 1)">+</button>
+                </div>`;
+
+            div.innerHTML = `
+                <div><div style="font-weight:600; color:white;">${item.icon} ${item.name}</div></div>
+                ${controlContent}
+                <div style="font-weight:bold; color:var(--primary);">₹${rowPrice}</div>
+            `;
+            view.appendChild(div);
+        });
+
+        document.getElementById('b-sub').innerText = totalSum;
+        document.getElementById('b-total').innerText = totalSum;
+    }
+</script>
+</body>
+</html>
